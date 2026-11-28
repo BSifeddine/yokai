@@ -5,6 +5,7 @@ import { firestore } from "../firebase";
 import { addDoc, collection, Timestamp, serverTimestamp } from "firebase/firestore";
 import { ToastContainer, toast } from 'react-toastify';
 import { supabase } from '../../supabaseClient';
+import imageCompression from "browser-image-compression";
 
 const CreateCategoryForm = () => {
     const [imageUpload, setImageUpload] = useState(null);
@@ -21,13 +22,24 @@ const CreateCategoryForm = () => {
             let imageUrl = "";
 
             if (imageUpload) {
+
+            const compressionOptions = {
+			maxSizeMB: 0.300,         // ~180 KB instead of 50 KB
+			maxWidthOrHeight: 1300,  // Keeps sharper detail than 900px
+			fileType: "image/webp",
+			useWebWorker: true,
+            };
+                const compressedFile = await imageCompression(file, compressionOptions);
+                const sourceName = compressedFile.name || file.name;
                 // Ensure filename has no invalid characters or leading slashes
-                const cleanFileName = `${Date.now()}_${imageUpload.name.replace(/[^a-zA-Z0-9_.-]/g, '_')}`;
+                const cleanFileName = `${Date.now()}_${sourceName.name.replace(/[^a-zA-Z0-9_.-]/g, '_')}`;
 
                 console.log("2. Uploading to Supabase bucket...");
                 const { error: uploadError } = await supabase.storage
-                    .from('categories')
-                    .upload(cleanFileName, imageUpload);
+                    .from('products')
+                    .upload(cleanFileName, compressedFile, {
+                        contentType: compressedFile.type || file.type,
+                    });
 
                 if (uploadError) {
                     console.error("❌ Supabase Upload Error:", uploadError);

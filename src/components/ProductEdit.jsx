@@ -157,9 +157,10 @@ function ProductEdit() {
     },[newProduct])
 
 
-		useEffect(() => {
+useEffect(() => {
 			window.scrollTo(0, 0);
-		  }, []); 
+		
+		}, []); 
 
         const handleUpdate = async () => {
 	if (selectedColors.length == 0 || selectedTailles.length == 0) {
@@ -179,8 +180,8 @@ function ProductEdit() {
 	const uploadedURLs = [];
 
 	const compressionOptions = {
-maxSizeMB: 0.18,         // ~180 KB instead of 50 KB
-	maxWidthOrHeight: 1100,  // Keeps sharper detail than 900px
+	maxSizeMB: 0.300,         // ~180 KB instead of 50 KB
+	maxWidthOrHeight: 1300,  // Keeps sharper detail than 900px
 	fileType: "image/webp",
 	useWebWorker: true,
 	};

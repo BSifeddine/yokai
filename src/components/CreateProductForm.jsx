@@ -111,8 +111,8 @@ const CreateProductForm = () => {
         setLoading(true);
 
         const compressionOptions = {
-			maxSizeMB: 0.18,         // ~180 KB instead of 50 KB
-			maxWidthOrHeight: 1100,  // Keeps sharper detail than 900px
+			maxSizeMB: 0.300,         // ~180 KB instead of 50 KB
+			maxWidthOrHeight: 1300,  // Keeps sharper detail than 900px
 			fileType: "image/webp",
 			useWebWorker: true,
         };
