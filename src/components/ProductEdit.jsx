@@ -180,11 +180,12 @@ useEffect(() => {
 	const uploadedURLs = [];
 
 	const compressionOptions = {
-	maxSizeMB: 0.300,         // ~180 KB instead of 50 KB
-	maxWidthOrHeight: 1300,  // Keeps sharper detail than 900px
-	fileType: "image/webp",
-	useWebWorker: true,
-	};
+    maxSizeMB: 1,            // Allows up to ~1 MB instead of crushing to 200 KB
+    maxWidthOrHeight: 1920,  // Preserves sharp detail for product & detail views
+    useWebWorker: true,
+    fileType: "image/webp",
+    initialQuality: 0.9,     // High visual quality
+};
 
 	try {
 		for (let i = 0; i < validFiles.length; i++) {
