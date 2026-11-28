@@ -171,7 +171,7 @@ useEffect(() => {
 	const validFiles = Array.from(files || []);
 	for (const file of validFiles) {
 		if (file.size === 0) {
-			alert("One or more files are empty.");
+			alert("One or more files are empty."); 
 			return;
 		}
 	}
