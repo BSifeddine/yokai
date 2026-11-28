@@ -8,7 +8,7 @@ import { supabase } from '../../supabaseClient';
 import imageCompression from "browser-image-compression";
 
 const CreateCategoryForm = () => {
-    const [imageUpload, setImageUpload] = useState(null);
+    const [imageUpload, setImageUpload] = useState(null); 
     const [name, setName] = useState("");
     const [description, setDesciption] = useState("");
     const [loading, setLoading] = useState(false);
