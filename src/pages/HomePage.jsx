@@ -68,12 +68,12 @@ const HomePage = () => {
           <h1
             className="text-2xl sm:text-4xl md:text-6xl font-bold mb-3 sm:mb-4 text-red-500"
             style={{
-              WebkitTextStroke: "1.5px #fff", // white outline
+              WebkitTextStroke: "1px #000", // white outline
               paintOrder: "stroke fill",
-              textShadow: "0 0 6px rgba(255,255,255,0.8)", // blurry glow
+              textShadow: "0 0 1px rgba(255,255,255,0.1)", // blurry glow
             }}
           >
-            أفضل الألبسة الرجالية بلمسة عصرية
+            أفضل الألبسة بتصميمات عصرية
           </h1>
 
           <p className="text-sm sm:text-lg md:text-2xl text-gray-200 max-w-md sm:max-w-2xl mb-4 sm:mb-6 leading-relaxed">
