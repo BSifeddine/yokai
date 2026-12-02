@@ -86,7 +86,7 @@ const HomePage = () => {
             تسوق الآن
           </a>
         </div>
-      </section>
+      </section> 
 
       {/* ✅ Page Content (centered) */}
       <div className="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10">
