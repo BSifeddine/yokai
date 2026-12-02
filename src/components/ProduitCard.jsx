@@ -1,64 +1,23 @@
-import { Link } from "react-router-dom"
-import React, { useEffect, useState } from 'react'
-import { supabase } from '../../supabaseClient'; // <--- Import Supabase client
+import React, { useMemo } from "react";
+import { Link } from "react-router-dom";
 
-const ProduitCard = ({ product, isFeatured }) => {
-  const [imageURLs, setImageURLs] = useState([]);
-
-  useEffect(() => {
-    const fetchImages = async () => {
-      try {
-        // 1. Ideal Case: Use the array of public URLs already saved directly on the product document in Firestore
-        if (product.images && product.images.length > 0) {
-          setImageURLs(product.images);
-          return;
-        }
-
-        // 2. Fallback Case: Search the 'products' bucket for files matching this product's name
-        if (product.name) {
-          const { data, error } = await supabase.storage
-            .from('products')
-            .list();
-
-          if (error) {
-            console.error("Error listing Supabase files:", error);
-            return;
-          }
-
-          if (data) {
-            // Sanitize product name to match the naming pattern used during upload
-            const cleanProdName = product.name.replace(/[^a-zA-Z0-9_.-]/g, '_').toLowerCase();
-            
-            // Filter files that contain this product's name
-            const matchingFiles = data.filter((file) =>
-              file.name.toLowerCase().includes(cleanProdName)
-            );
-
-            // Get public URLs for the matching images
-            const urls = matchingFiles.map((file) => {
-              const { data: publicUrlData } = supabase.storage
-                .from('products')
-                .getPublicUrl(file.name);
-              return publicUrlData.publicUrl;
-            });
-
-            setImageURLs(urls);
-          }
-        }
-      } catch (error) {
-        console.error("Error fetching images:", error);
-      }
-    };
-
-    fetchImages();
-  }, [product.name]);
+const ProduitCard = React.memo(function ProduitCard({ product, isFeatured }) {
+  const coverImage = useMemo(() => {
+    if (Array.isArray(product?.images) && product.images.length > 0) {
+      return product.images[0];
+    }
+    if (typeof product?.image === "string" && product.image.length > 0) {
+      return product.image;
+    }
+    return "";
+  }, [product?.images, product?.image]);
 
   return (
     <Link
       to={`/produit/${product.id}`}
       className={`flex flex-col bg-white relative overflow-hidden rounded-lg 
         ${!isFeatured ? "shadow-md" : ""} transition hover:scale-[1.02] duration-200`}
-      style={{ width: "170px", height: "240px" }} // fixed card size
+      style={{ width: "170px", height: "240px" }}
     >
       {/* Promo / Note Badge */}
       {product.note && (
@@ -73,12 +32,14 @@ const ProduitCard = ({ product, isFeatured }) => {
       )}
 
       {/* Product Image (Square) */}
-      <div className="relative flex w-full h-40 overflow-hidden">
-        {imageURLs.length > 0 && (
+      <div className="relative flex w-full h-40 overflow-hidden bg-gray-100">
+        {coverImage && (
           <img
             className="object-cover w-full h-full"
-            src={imageURLs[0]}
+            src={coverImage}
             alt={product.name}
+            loading="lazy"
+            decoding="async"
           />
         )}
       </div>
@@ -107,6 +68,6 @@ const ProduitCard = ({ product, isFeatured }) => {
       </div>
     </Link>
   );
-};
+});
 
 export default ProduitCard;

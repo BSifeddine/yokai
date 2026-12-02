@@ -171,7 +171,7 @@ useEffect(() => {
 	const validFiles = Array.from(files || []);
 	for (const file of validFiles) {
 		if (file.size === 0) {
-			alert("One or more files are empty."); 
+			alert("One or more files are empty.");
 			return;
 		}
 	}
@@ -179,28 +179,17 @@ useEffect(() => {
 	setProgress(0);
 	const uploadedURLs = [];
 
-	const compressionOptions = {
-    maxSizeMB: 1,            // Allows up to ~1 MB instead of crushing to 200 KB
-    maxWidthOrHeight: 1920,  // Preserves sharp detail for product & detail views
-    useWebWorker: true,
-    fileType: "image/webp",
-    initialQuality: 0.9,     // High visual quality
-};
-
 	try {
 		for (let i = 0; i < validFiles.length; i++) {
 			const file = validFiles[i];
-
-			const compressedFile = await imageCompression(file, compressionOptions);
-			const baseName = (compressedFile.name || file.name)
-				.replace(/\.[^/.]+$/, "")
-				.replace(/[^a-zA-Z0-9_-]/g, "_");
-			const filePath = `products/${Date.now()}_${i}_${baseName}.webp`;
+			const cleanFileName = file.name.replace(/[^a-zA-Z0-9_.-]/g, "_");
+			const filePath = `products/${Date.now()}_${i}_${cleanFileName}`;
 
 			const { error: uploadError } = await supabase.storage
 				.from(SUPABASE_BUCKET)
-				.upload(filePath, compressedFile, {
-					contentType: "image/webp",
+				.upload(filePath, file, {
+					contentType: file.type,
+					cacheControl: "31536000",
 					upsert: false,
 				});
 
@@ -242,7 +231,7 @@ useEffect(() => {
 			m_tol: newProduct.m_tol,
 			l_tol: newProduct.l_tol,
 			xl_tol: newProduct.xl_tol,
-			xxl_tol: newProduct.xxl_poids,
+			xxl_tol: newProduct.xxl_tol,
 			xxxl_tol: newProduct.xxxl_tol,
 			tailles: selectedTailles,
 			colors: selectedColors,
@@ -262,7 +251,7 @@ useEffect(() => {
 	}
 };
 
-const deleteImage = async (imageUrl) => {
+const deleteImage = async (imageUrl) => { 
     if (!imageUrl) {
         toast.error("Sélectionnez une image à supprimer");
         return;

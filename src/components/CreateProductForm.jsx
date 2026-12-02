@@ -100,95 +100,87 @@ const CreateProductForm = () => {
     };
 
     // Compress & upload files to Supabase Storage, then save to Firestore
-    const handleUpload = async (e) => {
-        if (e) e.preventDefault();
+const handleUpload = async (e) => {
+    if (e) e.preventDefault();
 
-        if (files.length === 0) {
-            toast.error('Aucun fichier sélectionné.');
-            return;
-        }
+    if (files.length === 0) {
+        toast.error('Aucun fichier sélectionné.');
+        return;
+    }
 
-        setLoading(true);
+    setLoading(true);
 
-        const compressionOptions = {
-			maxSizeMB: 0.300,         // ~180 KB instead of 50 KB
-			maxWidthOrHeight: 1300,  // Keeps sharper detail than 900px
-			fileType: "image/webp",
-			useWebWorker: true,
-        };
+    try {
+        const downloadURLs = [];
 
-        try {
-            const downloadURLs = [];
+        // Loop through all selected files and upload them directly to Supabase
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            if (!file || file.size === 0) continue;
 
-            // Loop through all selected files, compress each, and upload to Supabase
-            for (let i = 0; i < files.length; i++) {
-                const file = files[i];
-                if (!file || file.size === 0) continue;
+            const cleanFileName = `products/${Date.now()}_${i}_${file.name.replace(/[^a-zA-Z0-9_.-]/g, '_')}`;
 
-                const compressedFile = await imageCompression(file, compressionOptions);
-                const sourceName = compressedFile.name || file.name;
-                const cleanFileName = `products/${Date.now()}_${i}_${sourceName.replace(/[^a-zA-Z0-9_.-]/g, '_')}`;
+            const { error: uploadError } = await supabase.storage
+                .from('products')
+                .upload(cleanFileName, file, {
+                    contentType: file.type,
+                    cacheControl: "31536000",
+                });
 
-                const { error: uploadError } = await supabase.storage
-                    .from('products')
-                    .upload(cleanFileName, compressedFile, {
-                        contentType: compressedFile.type || file.type,
-                    });
-
-                if (uploadError) {
-                    console.error("Upload failed:", uploadError);
-                    throw uploadError;
-                }
-
-                const { data: publicUrlData } = supabase.storage
-                    .from('products')
-                    .getPublicUrl(cleanFileName);
-
-                if (publicUrlData?.publicUrl) {
-                    downloadURLs.push(publicUrlData.publicUrl);
-                }
+            if (uploadError) {
+                console.error("Upload failed:", uploadError);
+                throw uploadError;
             }
 
-            await addDoc(collection(firestore, "produits"), {
-                name: newProduct.name,
-                description: newProduct.description,
-                price: Number(newProduct.price),
-                promotion: Number(newProduct.promotion),
-                offer2: Number(newProduct.offer2),
-                offer3: Number(newProduct.offer3),
-                category: newProduct.category,
-                tailles: selectedTailles,
-                colors: selectedColors,
-                type: newProduct.type,
-                images: downloadURLs,
-                s_poids: newProduct.s_poids,
-                m_poids: newProduct.m_poids,
-                l_poids: newProduct.l_poids,
-                xl_poids: newProduct.xl_poids,
-                xxl_poids: newProduct.xxl_poids,
-                xxxl_poids: newProduct.xxxl_poids,
-                s_tol: newProduct.s_tol,
-                m_tol: newProduct.m_tol,
-                l_tol: newProduct.l_tol,
-                xl_tol: newProduct.xl_tol,
-                xxl_tol: newProduct.xxl_tol,
-                xxxl_tol: newProduct.xxxl_tol,
-                isFeatured: false,
-                note: newProduct.note,
-                rating: Number(newProduct.rating),
-                prix_promo: Number(newProduct.prix_promo),
-                timestamp: new Date(),
-            });
+            const { data: publicUrlData } = supabase.storage
+                .from('products')
+                .getPublicUrl(cleanFileName);
 
-            toast.success('Le produit a été ajouté avec succès !');
-            resetForm();
-        } catch (error) {
-            console.error("Error adding product: ", error);
-            toast.error("Erreur: " + error.message);
-        } finally {
-            setLoading(false);
+            if (publicUrlData?.publicUrl) {
+                downloadURLs.push(publicUrlData.publicUrl);
+            }
         }
-    };
+
+        await addDoc(collection(firestore, "produits"), {
+            name: newProduct.name,
+            description: newProduct.description,
+            price: Number(newProduct.price),
+            promotion: Number(newProduct.promotion),
+            offer2: Number(newProduct.offer2),
+            offer3: Number(newProduct.offer3),
+            category: newProduct.category,
+            tailles: selectedTailles,
+            colors: selectedColors,
+            type: newProduct.type,
+            images: downloadURLs,
+            s_poids: newProduct.s_poids,
+            m_poids: newProduct.m_poids,
+            l_poids: newProduct.l_poids,
+            xl_poids: newProduct.xl_poids,
+            xxl_poids: newProduct.xxl_poids,
+            xxxl_poids: newProduct.xxxl_poids,
+            s_tol: newProduct.s_tol,
+            m_tol: newProduct.m_tol,
+            l_tol: newProduct.l_tol,
+            xl_tol: newProduct.xl_tol,
+            xxl_tol: newProduct.xxl_tol,
+            xxxl_tol: newProduct.xxxl_tol,
+            isFeatured: false,
+            note: newProduct.note,
+            rating: Number(newProduct.rating),
+            prix_promo: Number(newProduct.prix_promo),
+            timestamp: new Date(),
+        });
+
+        toast.success('Le produit a été ajouté avec succès !');
+        resetForm();
+    } catch (error) {
+        console.error("Error adding product: ", error);
+        toast.error("Erreur: " + error.message);
+    } finally {
+        setLoading(false);
+    }
+};
 
     const resetForm = () => {
         setNewProduct({
