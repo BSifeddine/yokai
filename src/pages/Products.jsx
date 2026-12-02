@@ -45,7 +45,7 @@ function Products() {
     fetchData();
 
     return () => {
-      isMounted = false;
+      isMounted = false; 
     };
   }, []);
 
